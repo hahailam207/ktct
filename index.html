@@ -308,6 +308,10 @@
           <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold tabular-nums">
             <span id="quiz-progress-text">1 / 50</span>
           </div>
+          <button id="btn-reset-current-set" onclick="confirmResetCurrentSet()" title="Làm lại đề này từ đầu" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:hover:bg-rose-950 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/60 font-bold text-xs sm:text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            <span class="hidden sm:inline">Reset đề</span>
+          </button>
           <button onclick="toggleMobileGrid()" class="lg:hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs sm:text-sm font-bold transition">
             DS câu
           </button>
@@ -450,8 +454,102 @@
   <!-- ==================== ACCOUNT MODAL ==================== -->
   <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-md flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll animate-fade-up">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h3 id="acc-modal-title" class="text-lg font-extrabold tracking-tight">Tài khoản ôn tập</h3>
+        <button onclick="closeAccountModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 transition" aria-label="Đóng">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
 
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-2">
+      <div id="acc-error-box" class="hidden mb-4 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-xs sm:text-sm font-medium text-rose-700 dark:text-rose-300"></div>
+
+      <!-- Auth Forms Section -->
+      <div id="acc-auth-section">
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 mb-4">
+          <button type="button" id="tab-login" onclick="switchAccountTab('login')" class="py-2 rounded-lg text-sm font-semibold bg-white dark:bg-slate-900 shadow-sm transition">
+            Đăng nhập
+          </button>
+          <button type="button" id="tab-register" onclick="switchAccountTab('register')" class="py-2 rounded-lg text-sm font-semibold text-slate-500 dark:text-slate-400 transition">
+            Đăng ký
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Tên đăng nhập</label>
+            <input id="login-username" type="text" required autocomplete="username" placeholder="vd: sinhvien_vnu" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Mật khẩu</label>
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+          </div>
+          <button id="btn-submit-login" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            Đăng nhập
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Tên hiển thị</label>
+            <input id="reg-displayname" type="text" required placeholder="vd: Nguyễn Văn A" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Tên đăng nhập (không dấu)</label>
+            <input id="reg-username" type="text" required autocomplete="username" placeholder="vd: nguyenvana" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Mật khẩu</label>
+              <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="Tối thiểu 4 ký tự" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 dark:text-slate-400 block mb-1">Nhập lại mật khẩu</label>
+              <input id="reg-password2" type="password" required minlength="4" autocomplete="new-password" placeholder="Xác nhận mật khẩu" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none transition" />
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer select-none">
+            <input id="reg-keep-progress" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+            <span>Giữ lại tiến độ đang làm ở chế độ Khách</span>
+          </label>
+          <button id="btn-submit-register" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition">
+            Tạo tài khoản mới
+          </button>
+        </form>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="acc-profile-section" class="hidden space-y-4">
+        <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+          <div id="prof-avatar" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0">U</div>
+          <div class="min-w-0">
+            <h4 id="prof-displayname" class="font-extrabold text-base truncate">Người dùng</h4>
+            <p id="prof-username" class="text-xs text-slate-500 dark:text-slate-400 truncate">@username</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 text-center">
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Đã làm</p>
+            <p id="prof-stat-done" class="text-lg font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Chính xác</p>
+            <p id="prof-stat-acc" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">0%</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800">
+            <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Đánh dấu</p>
+            <p id="prof-stat-marked" class="text-lg font-extrabold text-amber-500 dark:text-amber-400 tabular-nums mt-0.5">0</p>
+          </div>
+        </div>
+
+        <div>
+          <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Lịch sử thi thử gần đây</h5>
+          <div id="prof-exam-history" class="space-y-2 max-h-44 overflow-y-auto custom-scroll"></div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-between items-center gap-2">
           <button onclick="closeAccountModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-sm font-semibold transition">
             Đóng
           </button>
@@ -1176,10 +1274,11 @@
     let ALL_QUESTIONS = [];
     let currentAccount = null; // null (chế độ Khách) hoặc { username, displayName }
     let userState = {
-      answered: {},    // { [id]: { selected: number, correct: boolean } }
+      answered: {},    // { [id]: { selected: number, correct: boolean, wrongAttempts?: number[], revealed?: boolean } }
       marked: {},      // { [id]: true }
       customAns: {},   // { [id]: number } - cho phép người dùng tự chỉnh sửa đáp án nếu muốn
       examHistory: [], // [{ title, score10, correct, total, date }]
+      setProgress: {}, // { [setNum]: { currentIndex: number, questionOrder: number[], updatedAt: number } }
       theme: 'light',
     };
 
@@ -1187,6 +1286,9 @@
     let session = {
       mode: 'practice', // 'practice' | 'exam' | 'review'
       title: '',
+      setId: null,      // số thứ tự đề ôn tập theo chặng (1..14) nếu đang làm theo đề
+      setStart: null,
+      setEnd: null,
       questions: [],    // array of { id, q, opts: [{text, origIdx}], ansOrigIdx, userSelectedOrigIdx }
       currentIndex: 0,
       timerSeconds: 0,
@@ -1247,6 +1349,7 @@
         marked: remoteData.marked || {},
         customAns: remoteData.customAns || {},
         examHistory: Array.isArray(remoteData.examHistory) ? remoteData.examHistory : [],
+        setProgress: remoteData.setProgress || {},
         theme: remoteData.theme || userState.theme,
       };
       applyTheme(userState.theme);
@@ -1467,7 +1570,7 @@
       try {
         const initialProgress = keepProgress
           ? JSON.parse(JSON.stringify(userState))
-          : { answered: {}, marked: {}, customAns: {}, examHistory: [], theme: userState.theme };
+          : { answered: {}, marked: {}, customAns: {}, examHistory: [], setProgress: {}, theme: userState.theme };
 
         await window.CloudAccount.register(displayName, username, password, initialProgress);
         document.getElementById('form-register').reset();
@@ -1532,6 +1635,7 @@
       let html = '';
 
       for (let i = 0; i < totalSets; i++) {
+        const setNum = i + 1;
         const start = i * chunkSize + 1;
         const end = Math.min((i + 1) * chunkSize, ALL_QUESTIONS.length);
         let setDone = 0;
@@ -1546,17 +1650,35 @@
         const count = end - start + 1;
         const pct = Math.round((setDone / count) * 100);
         const isCompleted = setDone === count;
+        const savedSet = userState.setProgress && userState.setProgress[setNum];
+        const hasProgress = setDone > 0 || !!savedSet;
+        const resumeStep = savedSet && typeof savedSet.currentIndex === 'number'
+          ? Math.min(savedSet.currentIndex + 1, count)
+          : null;
+
+        let badgeText = `${count} câu`;
+        let badgeCls = 'bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200';
+        if (isCompleted) {
+          badgeText = '✓ Hoàn thành';
+          badgeCls = 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
+        } else if (hasProgress && resumeStep) {
+          badgeText = `Đang ở câu ${resumeStep}`;
+          badgeCls = 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300';
+        }
 
         html += `
-          <button onclick="startPracticeRange(${start}, ${end}, 'Đề ${i + 1} (Câu ${start} - ${end})')"
-            class="text-left p-4 rounded-2xl border ${isCompleted ? 'border-emerald-300/80 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40'} hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-white dark:hover:bg-slate-800 hover:shadow-md hover:-translate-y-0.5 transition-all group">
-            <div class="flex items-center justify-between mb-1.5">
-              <span class="font-extrabold text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Đề số ${i + 1}</span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${isCompleted ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-200/70 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} tabular-nums">
-                ${isCompleted ? '✓ Hoàn thành' : `${count} câu`}
-              </span>
+          <div onclick="startSetPractice(${setNum}, ${start}, ${end})" role="button" tabindex="0"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();startSetPractice(${setNum}, ${start}, ${end});}"
+            class="cursor-pointer text-left p-4 rounded-2xl border ${isCompleted ? 'border-emerald-300/80 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20' : hasProgress ? 'border-indigo-300/80 dark:border-indigo-800/80 bg-indigo-50/30 dark:bg-indigo-950/20' : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40'} hover:border-indigo-500 dark:hover:border-indigo-400 hover:bg-white dark:hover:bg-slate-800 hover:shadow-md hover:-translate-y-0.5 transition-all group flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-extrabold text-sm group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Đề số ${setNum}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${badgeCls} tabular-nums shrink-0">
+                  ${badgeText}
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Câu ${start} – Câu ${end}</p>
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Câu ${start} – Câu ${end}</p>
             <div class="mt-3.5">
               <div class="flex justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5 tabular-nums">
                 <span>Đã làm: ${setDone}/${count}</span>
@@ -1565,8 +1687,21 @@
               <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                 <div class="h-full ${isCompleted ? 'bg-emerald-500' : 'bg-gradient-to-r from-indigo-500 to-violet-500'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
               </div>
+              <div class="mt-3 pt-2.5 border-t border-slate-200/70 dark:border-slate-700/60 flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 group-hover:translate-x-0.5 transition-transform">
+                  ${isCompleted ? 'Xem lại đề →' : hasProgress ? 'Tiếp tục làm →' : 'Bắt đầu làm →'}
+                </span>
+                ${hasProgress ? `
+                  <button type="button" onclick="event.stopPropagation(); confirmResetSet(${setNum}, ${start}, ${end}, false)"
+                    title="Đặt lại tiến độ Đề số ${setNum}"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:hover:bg-rose-950 dark:text-rose-300 border border-rose-200/70 dark:border-rose-900/60 transition">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                    <span>Reset</span>
+                  </button>
+                ` : ''}
+              </div>
             </div>
-          </button>
+          </div>
         `;
       }
       grid.innerHTML = html;
@@ -1589,150 +1724,203 @@
     // ==================== HỆ THỐNG GIẢI THÍCH & GỢI Ý ====================
     // 1. Giải thích cụ thể cho các câu hỏi mốc lịch sử, tác giả, bài tập tính toán và câu dễ nhầm lẫn
     const SPECIFIC_EXPLANATIONS = {
-      1: 'Thuật ngữ "Kinh tế chính trị" (Économie politique) xuất hiện lần đầu tiên vào năm 1615 trong tác phẩm "Chuyên luận về kinh tế chính trị" của nhà kinh tế người Pháp Antoine Montchretiên.',
-      2: 'Nhà kinh tế học thuộc trường phái trọng thương người Pháp là người đầu tiên đưa ra khái niệm "Kinh tế chính trị" vào năm 1615.',
-      3: 'C. Mác đánh giá William Petty (người Anh) là người sáng lập ra kinh tế chính trị tư sản cổ điển với luận điểm nổi tiếng về vai trò của lao động.',
-      4: 'Adam Smith là nhà kinh tế học tiêu biểu của thời kỳ công trường thủ công, tác giả bộ "Của cải của các dân tộc" (1776).',
-      5: 'David Ricardo sống và nghiên cứu trong bối cảnh cuộc cách mạng công nghiệp lần thứ nhất diễn ra mạnh mẽ — thời kỳ đại công nghiệp cơ khí.',
-      6: 'Kinh tế chính trị Mác - Lênin kế thừa trực tiếp những thành tựu khoa học (nhất là lý luận giá trị lao động) của Kinh tế chính trị tư sản cổ điển Anh.',
-      7: 'Học thuyết giá trị thặng dư vạch trần bản chất bóc lột của quan hệ sản xuất TBCN và được C. Mác coi là "hòn đá tảng" trong toàn bộ lý luận kinh tế của mình.',
-      11: 'Vì không thể dùng kính hiển vi hay thuốc thử hóa học trong nghiên cứu kinh tế xã hội, nên phương pháp trừu tượng hóa khoa học giữ vai trò quan trọng nhất.',
-      12: 'Trong bộ Tư bản, C. Mác bắt đầu từ phạm trù đơn giản và phổ biến nhất của nền kinh tế TBCN là sản xuất hàng hóa giản đơn và tế bào kinh tế là hàng hóa.',
-      21: 'C. Mác nhấn mạnh vai trò của tư liệu lao động (đặc biệt là công cụ lao động) như tiêu chí cơ bản để phân biệt các thời đại kinh tế khác nhau.',
-      86: 'Khi NSLĐ tăng 2 lần: lượng sản phẩm tăng 2 lần, giá trị 1 sản phẩm giảm 2 lần, tổng giá trị không đổi. Khi CĐLĐ tăng 2 lần: lượng sản phẩm tăng 2 lần, tổng giá trị tăng 2 lần, giá trị 1 sản phẩm không đổi. Kết hợp cả hai: tổng sản phẩm tăng 4 lần, tổng giá trị tăng 2 lần, giá trị 1 sản phẩm giảm 2 lần.',
-      96: 'Đây là câu nói kinh điển của William Petty nhấn mạnh hai nguồn gốc tự nhiên và xã hội tạo nên của cải vật chất.',
-      97: 'Trong câu "Lao động là cha, đất là mẹ của mọi của cải", "của cải" là giá trị sử dụng, mà nguồn gốc tạo ra giá trị sử dụng chính là lao động cụ thể.',
-      122: 'Adam Smith ví tiền tệ như "bánh xe vĩ đại của lưu thông" vì nó làm trung gian thúc đẩy trao đổi hàng hóa diễn ra thông suốt.',
-      131: 'Cách mạng công nghiệp đại công nghiệp cơ khí ở Anh khởi đầu từ công nghiệp nhẹ (ngành dệt) do vốn đầu tư ít và vòng quay vốn nhanh.',
-      132: 'Cuộc cách mạng kỹ thuật ở Anh bắt đầu từ máy công tác (máy kéo sợi, máy dệt), sau đó mới đòi hỏi phát minh ra máy phát lực (máy hơi nước).',
-      148: 'Khi chưa có quan hệ kinh tế quốc tế, tiền tệ thực hiện 4 chức năng trong nước (thước đo giá trị, phương tiện lưu thông, cất trữ, thanh toán), chưa có chức năng tiền tệ thế giới.',
-      217: 'ODA (Official Development Assistance) là nguồn vốn hỗ trợ phát triển chính thức (chủ yếu là vốn vay ưu đãi), nên nước tiếp nhận có nghĩa vụ hoàn trả gốc và lãi; còn FDI là vốn đầu tư trực tiếp của nhà đầu tư nước ngoài tự chịu rủi ro.',
-      227: 'Ban đầu: ngày lao động 8h, m\' = 100% => t (lao động tất yếu) = 4h, t\' (lao động thặng dư) = 4h. Sau thay đổi: ngày lao động tăng lên 9h; giá trị sức lao động giảm 25% nên t giảm còn 4 × 75% = 3h => t\' = 9 - 3 = 6h. Vậy m\' mới = (6 / 3) × 100% = 200%.',
-      275: 'Cuộc khủng hoảng kinh tế sản xuất thừa đầu tiên trong lịch sử CNTB nổ ra tại nước Anh vào năm 1825.',
-      276: 'Cuộc đại khủng hoảng kinh tế thế giới (Great Depression) trầm trọng nhất của CNTB diễn ra trong giai đoạn 1929 – 1933.',
-      339: 'CNTB chuyển từ giai đoạn tự do cạnh tranh sang giai đoạn độc quyền vào cuối thế kỷ XIX, đầu thế kỷ XX.',
-      362: 'Cuối thế kỷ XIX đầu thế kỷ XX, thứ tự các đế quốc có diện tích thuộc địa lớn nhất lần lượt là: Anh (đế quốc mặt trời không bao giờ lặn), Nga, Pháp, Mỹ.',
-      455: 'Tăng NSLĐ lên 2 lần làm sản lượng tăng 2 lần; tăng CĐLĐ lên 2 lần làm sản lượng tiếp tục tăng 2 lần nữa => Tổng số hàng hóa tăng 2 × 2 = 4 lần.',
-      494: 'Cách mạng tháng Mười Nga năm 1917 thắng lợi đã mở ra thời đại mới — thời đại quá độ từ CNTB lên CNXH trên phạm vi toàn thế giới.',
-      499: 'Trong Chính sách kinh tế mới (NEP), V.I. Lênin chỉ ra 5 thành phần kinh tế ở nước Nga Xô viết: kinh tế nông dân gia trưởng, sản xuất hàng hóa nhỏ, CNTB tư nhân, CNTB nhà nước và CNXH.',
-      501: 'Thời kỳ quá độ lên CNXH ở Liên Xô bắt đầu sau Cách mạng tháng Mười (1917) và được tuyên bố hoàn thành cơ bản vào năm 1936.',
-      505: 'Tư tưởng cách mạng Việt Nam tiến thẳng lên CNXH bỏ qua giai đoạn phát triển TBCN được thể hiện lần đầu trong Luận cương chính trị năm 1930 do đồng chí Trần Phú soạn thảo.',
-      507: 'Miền Bắc được giải phóng năm 1954 và bắt đầu bước vào thời kỳ quá độ lên CNXH (sau năm 1975 mới mở rộng ra cả nước).',
-      513: 'Đường lối công nghiệp hóa XHCN ở miền Bắc lần đầu tiên được đề ra tại Đại hội đại biểu toàn quốc lần thứ III của Đảng (1960).',
-      514: 'Đại hội VIII của Đảng (1996) đã tổng kết 10 năm đổi mới và đề ra những quan điểm mới về CNH, HĐH đất nước.',
-      515: 'Chủ trương "đẩy mạnh công nghiệp hóa, hiện đại hóa đất nước" được chính thức đề ra tại Đại hội VIII của Đảng (1996).',
-      516: 'Khái niệm "Kinh tế thị trường định hướng xã hội chủ nghĩa" được Đảng ta chính thức xác lập làm mô hình kinh tế tổng quát tại Đại hội IX (2001).',
-      558: 'Nước Anh là quốc gia đầu tiên trên thế giới tiến hành công nghiệp hóa gắn với cuộc cách mạng công nghiệp lần thứ nhất (giữa thế kỷ XVIII).',
-      676: 'Tỷ suất lợi nhuận p\' = m / (c + v), còn tỷ suất giá trị thặng dư m\' = m / v. Vì tư bản bất biến c luôn lớn hơn 0 nên mẫu số (c + v) > v, do đó p\' luôn nhỏ hơn m\' và không bao giờ bằng nhau.',
-      682: 'Theo OECD và các tổ chức quốc tế, nền kinh tế được gọi là kinh tế tri thức khi yếu tố tri thức đóng góp vào việc tạo ra khoảng 70% tổng sản phẩm quốc nội (GDP).',
+      1: 'Thuật ngữ "Kinh tế - chính trị" xuất hiện lần đầu năm 1615 trong tác phẩm "Chuyên luận về kinh tế chính trị" của nhà kinh tế học người Pháp Antoine Montchrestien.',
+      2: 'Antoine Montchrestien (nhà kinh tế thuộc trường phái Trọng thương) là người đầu tiên đưa ra thuật ngữ "Kinh tế - chính trị" vào năm 1615.',
+      3: 'C. Mác đánh giá William Petty là người đặt nền móng sáng lập kinh tế chính trị tư sản cổ điển ở Anh.',
+      7: 'Học thuyết giá trị thặng dư được C. Mác xây dựng và được coi là "hòn đá tảng" của toàn bộ học thuyết kinh tế Mác - Lênin.',
+      227: 'Ban đầu ngày 8h và m\' = 100% nên t = 4h, t\' = 4h. Tăng ngày lao động thêm 1h => 9h; giá trị sức lao động giảm 25% => t mới = 4 × 0,75 = 3h => t\' mới = 9 - 3 = 6h => m\' = (6 / 3) × 100% = 200%.',
+      275: 'Cuộc khủng hoảng kinh tế chu kỳ đầu tiên của chủ nghĩa tư bản nổ ra tại nước Anh vào năm 1825.',
+      276: 'Cuộc đại khủng hoảng kinh tế thế giới của CNTB diễn ra trong giai đoạn 1929 - 1933.',
+      494: 'Cách mạng Tháng Mười Nga năm 1917 thắng lợi đã mở ra thời đại mới — thời đại quá độ từ CNTB lên CNXH trên phạm vi toàn thế giới.',
+      501: 'Thời kỳ quá độ lên CNXH ở Liên Xô bắt đầu từ sau Cách mạng Tháng Mười (1917) và kết thúc năm 1936.',
+      516: 'Mô hình "Kinh tế thị trường định hướng xã hội chủ nghĩa" được Đảng ta chính thức nêu ra tại Đại hội đại biểu toàn quốc lần thứ IX (năm 2001).',
     };
 
-    // 2. Bộ quy tắc giải thích theo chủ đề học thuật bao phủ toàn bộ chương trình KTCT Mác - Lênin
-    const TOPIC_EXPLANATIONS = [
-      { test: /đối tượng nghiên cứu.*kinh tế/i, text: 'Đối tượng nghiên cứu của KTCT Mác - Lênin là các quan hệ xã hội của sản xuất và trao đổi (tức quan hệ sản xuất) đặt trong mối liên hệ biện chứng với lực lượng sản xuất và kiến trúc thượng tầng.' },
-      { test: /quy luật kinh tế|chính sách kinh tế/i, text: 'Quy luật kinh tế tồn tại khách quan, mang tính lịch sử và phát huy tác dụng thông qua hoạt động kinh tế của con người. Chính sách kinh tế là sản phẩm chủ quan của Nhà nước dựa trên việc nhận thức và vận dụng các quy luật kinh tế khách quan.' },
-      { test: /trừu tượng hoá|phương pháp/i, text: 'Phương pháp trừu tượng hóa khoa học đòi hỏi gạt bỏ những hiện tượng ngẫu nhiên, bề ngoài để đi sâu nắm bắt bản chất, mối liên hệ phổ biến, đi từ cụ thể đến trừu tượng và ngược lại.' },
-      { test: /chức năng.*kinh tế|bản chất khoa học và cách mạng/i, text: 'KTCT Mác - Lênin có 4 chức năng cơ bản: nhận thức (phát hiện bản chất, quy luật), thực tiễn, tư tưởng (xây dựng thế giới quan cách mạng) và phương pháp luận (nền tảng cho các khoa học kinh tế ngành).' },
-      { test: /đối tượng lao động|nguyên liệu/i, text: 'Đối tượng lao động là những vật mà lao động của con người tác động vào để biến đổi cho phù hợp mục đích. Mọi nguyên liệu đều là đối tượng lao động (đã qua tác động của lao động trước đó), nhưng không phải mọi đối tượng lao động đều là nguyên liệu.' },
-      { test: /tư liệu lao động|công cụ lao động|kết cấu hạ tầng/i, text: 'Tư liệu lao động gồm công cụ lao động, vật chứa đựng bảo quản và kết cấu hạ tầng sản xuất. Trong đó công cụ lao động quyết định năng suất và đặc trưng thời đại, còn kết cấu hạ tầng cần đi trước một bước.' },
-      { test: /lực lượng sản xuất|quan hệ sản xuất|phương thức sản xuất/i, text: 'Phương thức sản xuất là sự thống nhất giữa lực lượng sản xuất (quan hệ người - tự nhiên, trong đó người lao động là chủ thể quyết định) và quan hệ sản xuất (gồm sở hữu, quản lý, phân phối — trong đó sở hữu giữ vai trò quyết định).' },
-      { test: /tái sản xuất/i, text: 'Tái sản xuất là quá trình sản xuất lặp đi lặp lại không ngừng gồm 4 khâu: Sản xuất (quyết định) – Phân phối – Trao đổi – Tiêu dùng (mục đích, động lực). Chia theo quy mô có giản đơn và mở rộng (chiều rộng do tăng yếu tố đầu vào, chiều sâu do tăng NSLĐ và hiệu quả).' },
-      { test: /tăng trưởng|phát triển kinh tế|tiến bộ xã hội|hdi/i, text: 'Tăng trưởng kinh tế là sự gia tăng quy mô sản lượng (GDP/GNP). Phát triển kinh tế rộng hơn: gồm tăng trưởng bền vững gắn với chuyển dịch cơ cấu, hoàn thiện thể chế và nâng cao chất lượng cuộc sống (đo bằng HDI: GDP/người, giáo dục, tuổi thọ).' },
-      { test: /xã hội hoá sản xuất/i, text: 'Xã hội hóa sản xuất là quá trình liên kết, phụ thuộc lẫn nhau ngày càng chặt chẽ giữa các quá trình sản xuất, thể hiện đồng thời trên 3 mặt: kinh tế - kỹ thuật, kinh tế - tổ chức và kinh tế - xã hội.' },
-      { test: /sản xuất hàng hoá.*(ra đời|xuất hiện|tồn tại|điều kiện)/i, text: 'Sản xuất hàng hóa chỉ ra đời và tồn tại khi có đủ 2 điều kiện: (1) Phân công lao động xã hội và (2) Sự tách biệt tương đối về mặt kinh tế giữa những người sản xuất (do chế độ tư hữu hoặc các hình thức sở hữu khác nhau về TLSX).' },
-      { test: /mâu thuẫn cơ bản.*sản xuất hàng hoá/i, text: 'Mâu thuẫn cơ bản của sản xuất hàng hóa giản đơn là mâu thuẫn giữa lao động tư nhân và lao động xã hội — biểu hiện ở việc sản phẩm do cá nhân làm ra có phù hợp với nhu cầu xã hội hay không.' },
-      { test: /lao động cụ thể|lao động trừu tượng|tính chất hai mặt/i, text: 'C. Mác là người đầu tiên phát hiện tính hai mặt của lao động sản xuất hàng hóa: lao động cụ thể (tạo ra giá trị sử dụng, bảo toàn và chuyển giá trị cũ c) và lao động trừu tượng (hao phí sức lao động nói chung, tạo ra giá trị mới v + m). Mọi người sản xuất hàng hóa đều có cả hai mặt này.' },
-      { test: /lao động giản đơn|lao động phức tạp/i, text: 'Lao động giản đơn là lao động không cần qua đào tạo chuyên môn; lao động phức tạp là lao động phải trải qua huấn luyện, đào tạo, trong cùng một đơn vị thời gian tạo ra lượng giá trị lớn hơn (là bội số của lao động giản đơn).' },
-      { test: /năng suất lao động|nslđ|cường độ lao động|cđlđ/i, text: 'Lưu ý quy tắc vàng: Tăng NSLĐ làm tăng số sản phẩm, giảm giá trị 1 đơn vị hàng hóa nhưng TỔNG giá trị không đổi. Tăng cường độ lao động (CĐLĐ) làm tăng số sản phẩm và tăng TỔNG giá trị, còn giá trị 1 đơn vị hàng hóa KHÔNG ĐỔI.' },
-      { test: /quy luật giá trị/i, text: 'Quy luật giá trị là quy luật kinh tế cơ bản của sản xuất và trao đổi hàng hóa: yêu cầu sản xuất và trao đổi dựa trên hao phí lao động xã hội cần thiết (nguyên tắc ngang giá, giá cả xoay quanh giá trị). Nó điều tiết sản xuất - lưu thông, kích thích cải tiến kỹ thuật và phân hóa người sản xuất.' },
-      { test: /tiền tệ|lưu thông tiền tệ/i, text: 'Tiền tệ là hàng hóa đặc biệt đóng vai trò vật ngang giá chung, phản ánh quan hệ xã hội giữa những người sản xuất hàng hóa. Tiền có 5 chức năng; trong đó phương tiện lưu thông và phương tiện thanh toán có thể dùng tiền giấy/tiền ký hiệu thay cho tiền vàng.' },
-      { test: /giá cả.*giá trị|giá cả hàng hoá|cung.*cầu/i, text: 'Giá trị hàng hóa là do lao động trừu tượng (thời gian lao động xã hội cần thiết) quyết định; giá cả là biểu hiện bằng tiền của giá trị. Quan hệ cung - cầu, cạnh tranh và sức mua của tiền chỉ làm giá cả thị trường lên xuống xoay quanh giá trị chứ không quyết định giá trị.' },
-      { test: /sức lao động|mua bán nô lệ/i, text: 'Sức lao động là toàn bộ thể lực và trí lực (khả năng lao động), trở thành hàng hóa phổ biến dưới CNTB khi người lao động tự do về thân thể và không có TLSX. Bán sức lao động là bán có thời hạn quyền sử dụng khả năng lao động, khác hoàn toàn với bán nô lệ (bán cả con người).' },
-      { test: /tích luỹ nguyên thuỷ/i, text: 'Tích lũy nguyên thủy có trước CNTB, được thực hiện bằng biện pháp bạo lực (tước đoạt nông dân, cướp bóc thuộc địa...) nhằm tạo nhanh hai điều kiện ra đời của CNTB: tập trung vốn tiền tệ lớn và hình thành đội ngũ lao động làm thuê không có TLSX.' },
-      { test: /tư bản bất biến|tư bản khả biến|tư bản cố định|tư bản lưu động|hao mòn/i, text: 'Chia thành bất biến (c: TLSX, không tăng giá trị, là điều kiện) & khả biến (v: sức lao động, nguồn gốc tạo ra m) dựa vào vai trò tạo giá trị thặng dư. Chia thành cố định (máy móc, nhà xưởng — chuyển giá trị dần, chịu hao mòn hữu hình và vô hình) & lưu động (nguyên liệu + sức lao động — chuyển hết giá trị sau 1 chu kỳ) dựa vào phương thức chu chuyển.' },
-      { test: /giá trị thặng dư tuyệt đối/i, text: 'Sản xuất giá trị thặng dư tuyệt đối được thực hiện bằng cách kéo dài ngày lao động (hoặc tăng cường độ lao động) trong khi thời gian lao động tất yếu và giá trị sức lao động không đổi.' },
-      { test: /giá trị thặng dư tương đối|giá trị thặng dư siêu ngạch/i, text: 'Cả m tương đối và m siêu ngạch đều dựa trên tăng NSLĐ để rút ngắn thời gian lao động tất yếu khi ngày lao động không đổi. Khác nhau: m tương đối do tăng NSLĐ xã hội (toàn giai cấp tư sản thu), còn m siêu ngạch do tăng NSLĐ cá biệt (từng nhà tư bản tiên phong thu, là động lực trực tiếp).' },
-      { test: /tỷ suất giá trị thặng dư|khối lượng giá trị thặng dư|m'/i, text: 'Tỷ suất giá trị thặng dư m\' = (m/v) × 100% = (t\'/t) × 100% phản ánh trình độ bóc lột; còn khối lượng giá trị thặng dư M = m\' × V phản ánh quy mô bóc lột của tư bản.' },
-      { test: /tiền công|tiền lương/i, text: 'Bản chất tiền công TBCN là giá cả của hàng hóa sức lao động (không phải giá trị của lao động). Tiền công danh nghĩa là số tiền nhận được; tiền công thực tế là lượng hàng hóa, dịch vụ mua được bằng tiền công danh nghĩa (tỷ lệ thuận với tiền công danh nghĩa, tỷ lệ nghịch với giá cả/lạm phát).' },
-      { test: /tích tụ|tập trung tư bản|tích luỹ tư bản/i, text: 'Tích lũy tư bản là tư bản hóa giá trị thặng dư. Tích tụ tư bản tăng quy mô cả tư bản cá biệt lẫn tư bản xã hội (từ m); còn tập trung tư bản hợp nhất các tư bản có sẵn nên chỉ tăng quy mô tư bản cá biệt, không làm tăng tổng tư bản xã hội.' },
-      { test: /cấu tạo hữu cơ|cấu tạo kỹ thuật|cấu tạo giá trị/i, text: 'Cấu tạo kỹ thuật phản ánh tỷ lệ hiện vật (TLSX / sức lao động); cấu tạo giá trị phản ánh tỷ lệ giá trị (c/v); cấu tạo hữu cơ là cấu tạo giá trị do cấu tạo kỹ thuật quyết định. Khi cấu tạo hữu cơ tăng lên, c tăng tuyệt đối và tương đối, v tăng tuyệt đối nhưng giảm tương đối.' },
-      { test: /thời gian chu chuyển|thời gian sản xuất|thời gian lưu thông/i, text: 'Thời gian chu chuyển = Thời gian sản xuất (gồm thời gian lao động, thời gian gián đoạn lao động, thời gian dự trữ sản xuất) + Thời gian lưu thông (mua yếu tố đầu vào và tiêu thụ hàng hóa).' },
-      { test: /khủng hoảng kinh tế/i, text: 'Khủng hoảng kinh tế TBCN có bản chất là khủng hoảng sản xuất "thừa" so với sức mua có hạn của quần chúng, bắt nguồn từ mâu thuẫn cơ bản của CNTB, diễn ra theo chu kỳ 4 giai đoạn (khủng hoảng – tiêu điều – phục hồi – hưng thịnh). Nhà nước chỉ hạn chế chứ không xóa bỏ được khủng hoảng.' },
-      { test: /chi phí sản xuất|lợi nhuận bình quân|tỷ suất lợi nhuận|giá cả sản xuất|lợi nhuận/i, text: 'Chi phí sản xuất TBCN k = c + v (nhỏ hơn chi phí thực tế c + v + m). Lợi nhuận (p) là hình thức biến tướng của m; tỷ suất lợi nhuận p\' = m/(c+v) phản ánh hiệu quả đầu tư (tỷ lệ thuận với m\' và tốc độ chu chuyển, tỷ lệ nghịch với cấu tạo hữu cơ c/v). Cạnh tranh giữa các ngành hình thành p̄\' và giá cả sản xuất = k + p̄.' },
-      { test: /thương nghiệp|chi phí lưu thông/i, text: 'Tư bản thương nghiệp tách ra từ tư bản công nghiệp; lợi nhuận thương nghiệp là một phần m do công nhân tạo ra (thu được khi mua dưới giá trị và bán đúng giá trị). Chi phí lưu thông gồm chi phí thuần túy (cửa hàng, quảng cáo, lương nhân viên bán hàng) và chi phí bổ sung (đóng gói, vận chuyển, bảo quản).' },
-      { test: /tư bản cho vay|lợi tức|tín dụng|ngân hàng/i, text: 'Tư bản cho vay là tư bản tiềm thế (quyền sở hữu tách rời quyền sử dụng). Lợi tức (z) là một phần của lợi nhuận bình quân với 0 < z\' < p̄\'. Lợi nhuận ngân hàng ngang bằng lợi nhuận bình quân; ngân hàng nhà nước có chức năng đặc biệt là phát hành tiền.' },
-      { test: /cổ phiếu|trái phiếu|công ty cổ phần|tư bản giả|chứng khoán/i, text: 'Công ty cổ phần huy động vốn bằng phát hành cổ phiếu (đầu tư trực tiếp, không có kỳ hạn hoàn vốn, cổ tức phụ thuộc kết quả kinh doanh). Cổ phiếu, trái phiếu là tư bản giả (không có giá trị nội tại nhưng mua bán được). Thị giá cổ phiếu = Cổ tức / Lãi suất ngân hàng (không phụ thuộc mệnh giá).' },
-      { test: /địa tô|ruộng đất/i, text: 'Địa tô TBCN là phần m dôi ra ngoài lợi nhuận bình quân. Địa tô tuyệt đối có trên mọi loại đất cho thuê (kể cả đất xấu nhất, do độc quyền tư hữu đất); địa tô chênh lệch I (độ màu mỡ tự nhiên, vị trí) và II (thâm canh, đầu tư thêm) gắn với độc quyền kinh doanh nông nghiệp. Giá cả đất đai = Địa tô / Tỷ suất lợi tức.' },
-      { test: /xuất khẩu tư bản|xuất khẩu hàng hoá/i, text: 'Xuất khẩu hàng hóa đặc trưng cho CNTB tự do cạnh tranh; xuất khẩu tư bản (đầu tư trực tiếp FDI và cho vay gián tiếp) đặc trưng cho CNTB độc quyền nhằm chiếm đoạt m và các nguồn lợi ở nước nhập khẩu. Ngày nay chủ thể chính là công ty xuyên quốc gia, dòng vốn chảy mạnh giữa các nước tư bản phát triển với nhau.' },
-      { test: /độc quyền nhà nước/i, text: 'CNTB độc quyền nhà nước là sự kết hợp sức mạnh của tổ chức độc quyền tư nhân với sức mạnh của nhà nước tư sản (nhà nước phụ thuộc và phục vụ lợi ích tổ chức độc quyền, cứu nguy cho CNTB). Cơ chế kinh tế gồm: thị trường, độc quyền tư nhân và sự điều tiết của nhà nước.' },
-      { test: /độc quyền|tư bản tài chính|con-sơn|conglomeret/i, text: 'Độc quyền sinh ra từ cạnh tranh nhưng không thủ tiêu cạnh tranh mà làm cạnh tranh gay gắt hơn với nhiều hình thức mới. Tư bản tài chính là sự kết hợp độc quyền công nghiệp và ngân hàng, thống trị qua chế độ tham dự và ủy nhiệm. Giá cả độc quyền vẫn dựa trên cơ sở giá trị (tổng giá cả = tổng giá trị).' },
-      { test: /lạm phát|tỷ giá hối đoái|nội tệ/i, text: 'Khi lạm phát xảy ra, tiền mất giá nên người giữ tiền/cho vay bị thiệt, người đi vay/giữ hàng hóa hay vàng có lợi, tiền lương thực tế giảm. Khi đồng nội tệ định giá cao sẽ khuyến khích nhập khẩu, hạn chế xuất khẩu (và ngược lại).' },
-      { test: /thời kỳ quá độ|tkqđ|bỏ qua.*tbcn/i, text: 'Thời kỳ quá độ lên CNXH là tất yếu lịch sử, là cuộc cải biến toàn diện trên mọi lĩnh vực. Bỏ qua chế độ TBCN ở nước ta là bỏ qua việc xác lập vị trí thống trị của QHSX và KTTT TBCN, nhưng vẫn tiếp thu, kế thừa những thành tựu văn minh, KHCN và kinh tế thị trường của nhân loại.' },
-      { test: /sở hữu|chiếm hữu/i, text: 'Chiếm hữu là quan hệ giữa người với tự nhiên trong khai thác của cải; sở hữu là hình thức xã hội của chiếm hữu (quan hệ giữa người với người về đối tượng sở hữu), được thể chế hóa thành chế độ sở hữu. Trong TKQĐ ở nước ta, sở hữu nhà nước giữ vai trò chủ đạo.' },
-      { test: /thành phần kinh tế|kinh tế nhà nước|kinh tế tập thể|tiểu chủ|tư bản nhà nước|vốn đầu tư nước ngoài/i, text: 'Mỗi thành phần kinh tế dựa trên một hình thức sở hữu nhất định về TLSX. Kinh tế nhà nước (rộng hơn DNNN) giữ vai trò chủ đạo (nắm ngành then chốt, điều tiết vĩ mô — không nhất thiết chiếm tỷ trọng lớn nhất); kinh tế nhà nước cùng kinh tế tập thể tạo thành nền tảng. Cá thể không thuê lao động, tiểu chủ có thuê ít lao động.' },
-      { test: /công nghiệp hoá|cnh|hđh|nông nghiệp/i, text: 'Thực chất của CNH, HĐH là chuyển từ lao động thủ công sang lao động dùng máy móc, công nghệ hiện đại có NSLĐ cao; KHCN là động lực, hiệu quả kinh tế - xã hội là tiêu chuẩn lựa chọn dự án, cơ cấu ngành kinh tế là quan trọng nhất. Nông nghiệp nghĩa rộng gồm nông - lâm - ngư nghiệp.' },
-      { test: /kinh tế thị trường|cơ chế thị trường|cạnh tranh|kế hoạch hoá/i, text: 'Kinh tế thị trường định hướng XHCN ở VN vừa có đặc trưng chung của KTTT (giá cả là tín hiệu, cạnh tranh, cung - cầu), vừa có đặc trưng riêng (mục tiêu vì con người, vai trò chủ đạo của kinh tế nhà nước, phân phối theo lao động là chủ yếu, quản lý của Nhà nước XHCN).' },
-      { test: /tài chính|ngân sách|bảo hiểm|thị trường tài chính/i, text: 'Tài chính là quan hệ kinh tế gắn với việc hình thành, phân phối và sử dụng các quỹ tiền tệ (không bao gồm hành vi mua bán hàng hóa, dịch vụ thông thường). Tài chính có 2 chức năng: phân phối và giám đốc (bằng đồng tiền). Ngân sách nhà nước (nguồn thu chủ yếu từ thuế) giữ vai trò quyết định.' },
-      { test: /lợi ích kinh tế|phân phối/i, text: 'Lợi ích kinh tế là động lực quan trọng nhất của phát triển kinh tế, do quan hệ sở hữu (QHSX) quyết định. Trong TKQĐ tồn tại nhiều hình thức phân phối do có nhiều thành phần kinh tế; trong đó phân phối theo lao động là chủ yếu (căn cứ số lượng — thời gian, và chất lượng — năng suất lao động).' },
-      { test: /kinh tế đối ngoại|quan hệ quốc tế|nội lực|ngoại lực/i, text: 'Trong phát triển kinh tế và hội nhập, nội lực là quyết định (là chính), ngoại lực là rất quan trọng (nhất là giai đoạn đầu). Quan hệ kinh tế đối ngoại dựa trên nguyên tắc bình đẳng, tôn trọng độc lập chủ quyền; Việt Nam sẵn sàng là bạn, là đối tác tin cậy của các nước.' },
-    ];
-
-    function getQuestionExplanation(qObj, isRevealed) {
-      const qText = qObj.q || '';
-      const rawRef = ALL_QUESTIONS.find(item => item.id === qObj.id);
-      const ansIdx = qObj.ansOrigIdx;
-      const correctText = rawRef && rawRef.opts[ansIdx] ? rawRef.opts[ansIdx] : '';
-
-      // 1. Ưu tiên giải thích chi tiết theo ID câu hỏi
-      let baseExp = SPECIFIC_EXPLANATIONS[qObj.id] || '';
-
-      // 2. Nếu chưa có theo ID, tìm theo chủ đề kiến thức chuẩn
-      if (!baseExp) {
-        const matched = TOPIC_EXPLANATIONS.find(rule => rule.test.test(qText));
-        if (matched) {
-          baseExp = matched.text;
-        }
+    // 2. Hàm sinh giải thích/gợi ý theo chủ đề cho toàn bộ 689 câu hỏi
+    function getQuestionExplanation(q, isRevealed) {
+      if (SPECIFIC_EXPLANATIONS[q.id]) {
+        return SPECIFIC_EXPLANATIONS[q.id];
       }
 
-      // 3. Phân tích cấu trúc câu hỏi để bổ sung gợi ý sắc bén mà không lộ trực tiếp ký tự đáp án khi chưa mở
-      const isNegativeQ = /(không đúng|sai|không phải|không thuộc|không ảnh hưởng|không phải là|không giống|không có)/i.test(qText);
-      const isCombinedAns = /^cả\s*[a-d]/i.test(correctText.trim());
+      const text = (q.q || '').toLowerCase();
+      const rawRef = ALL_QUESTIONS.find(item => item.id === q.id);
+      const correctOptText = rawRef && rawRef.opts[q.ansOrigIdx] ? rawRef.opts[q.ansOrigIdx] : '';
 
-      const notes = [];
-      if (baseExp) {
-        notes.push(baseExp);
-      } else {
-        notes.push('Hãy đối chiếu kỹ khái niệm cốt lõi trong câu hỏi với nguyên lý của Kinh tế Chính trị Mác - Lênin để loại trừ các phương án gây nhiễu.');
+      if (text.includes('năng suất lao động') || text.includes('nslđ') || text.includes('cường độ lao động') || text.includes('cđlđ')) {
+        return 'Ghi nhớ: Tăng năng suất lao động làm tổng số sản phẩm tăng, tổng giá trị không đổi nên giá trị 1 đơn vị hàng hóa giảm; còn tăng cường độ lao động làm tổng sản phẩm và tổng giá trị cùng tăng nên giá trị 1 đơn vị hàng hóa không đổi.';
+      }
+      if (text.includes('lao động cụ thể') || text.includes('lao động trừu tượng')) {
+        return 'Lao động cụ thể tạo ra giá trị sử dụng (phạm trù vĩnh viễn), còn lao động trừu tượng là thực thể tạo ra giá trị hàng hóa (phạm trù lịch sử của sản xuất hàng hóa).';
+      }
+      if (text.includes('tư bản bất biến') || text.includes('tư bản khả biến') || text.includes('tư bản cố định') || text.includes('tư bản lưu động')) {
+        return 'Phân biệt 2 tiêu chí: Dựa vào vai trò tạo giá trị thặng dư chia thành tư bản bất biến (c) và khả biến (v); dựa vào phương thức chuyển giá trị chia thành tư bản cố định và lưu động.';
+      }
+      if (text.includes('giá trị thặng dư')) {
+        return 'Giá trị thặng dư (m) là phần giá trị mới dôi ra ngoài giá trị sức lao động do công nhân làm thuê tạo ra; m\' phản ánh trình độ bóc lột, còn M phản ánh quy mô bóc lột.';
+      }
+      if (text.includes('địa tô')) {
+        return 'Địa tô TBCN là một phần giá trị thặng dư ngoài lợi nhuận bình quân. Đất xấu nhất chỉ có địa tô tuyệt đối; đất tốt/trung bình/vị trí thuận lợi có thêm địa tô chênh lệch I; đất thâm canh có địa tô chênh lệch II.';
+      }
+      if (text.includes('độc quyền')) {
+        return 'Trong giai đoạn CNTB độc quyền, cạnh tranh không bị thủ tiêu mà mang hình thức mới gay gắt hơn; quy luật giá trị biểu hiện thành giá cả độc quyền và quy luật giá trị thặng dư biểu hiện thành lợi nhuận độc quyền cao.';
+      }
+      if (text.includes('tài chính') || text.includes('tín dụng') || text.includes('ngân hàng')) {
+        return 'Tài chính gắn với việc hình thành, phân phối và sử dụng các quỹ tiền tệ; tín dụng là quan hệ vay mượn theo nguyên tắc hoàn trả có kỳ hạn cả gốc và lãi.';
+      }
+      if (text.includes('thời kỳ quá độ') || text.includes('tkqđ') || text.includes('định hướng xhcn') || text.includes('thành phần kinh tế')) {
+        return 'Trong thời kỳ quá độ lên CNXH ở Việt Nam, nền kinh tế tồn tại nhiều hình thức sở hữu, nhiều thành phần kinh tế và nhiều hình thức phân phối, trong đó kinh tế nhà nước giữ vai trò chủ đạo.';
       }
 
-      if (!isRevealed) {
-        if (isNegativeQ) {
-          notes.push('Lưu ý dạng câu hỏi phủ định: đề bài yêu cầu chọn nhận định KHÔNG ĐÚNG / SAI / NGOẠI TRỪ.');
-        } else if (isCombinedAns) {
-          notes.push('Gợi ý thêm: nhiều phương án nêu trên đều đúng một phần, hãy kiểm tra xem có phương án tổng hợp đầy đủ nhất hay không.');
-        }
+      if (isRevealed && correctOptText) {
+        return `Theo nội dung giáo trình Kinh tế chính trị Mác - Lênin, phương án chuẩn xác là: "${correctOptText}".`;
       }
-
-      return notes.join(' ');
+      return 'Hãy đọc kỹ từ khóa trọng tâm trong câu hỏi (khái niệm, bản chất, hoặc các từ phủ định như "không đúng", "không thuộc") rồi chọn lại phương án chính xác nhất.';
     }
 
-    function buildSessionQuestions(rawList, shuffleQ, shuffleA) {
+    function buildSessionQuestions(rawList, shuffleQ, shuffleA, restoreSaved = false) {
       let list = shuffleQ ? shuffleArray(rawList) : [...rawList];
       return list.map(item => {
         let opts = item.opts.map((text, idx) => ({ text, origIdx: idx }));
         if (shuffleA && !shouldSkipOptionShuffle(item.opts)) {
           opts = shuffleArray(opts);
         }
+        const ansOrigIdx = getCorrectAns(item);
+        let userSelectedOrigIdx = null;
+        let wrongAttempts = [];
+        let revealed = false;
+
+        // Khôi phục trạng thái đã làm của từng câu khi tiếp tục đề ôn tập
+        if (restoreSaved && userState.answered && userState.answered[item.id]) {
+          const rec = userState.answered[item.id];
+          if (rec.selected !== undefined && rec.selected !== null) {
+            userSelectedOrigIdx = rec.selected;
+          }
+          if (Array.isArray(rec.wrongAttempts)) {
+            wrongAttempts = [...rec.wrongAttempts];
+          } else if (!rec.correct && userSelectedOrigIdx !== null) {
+            wrongAttempts = [userSelectedOrigIdx];
+          }
+          revealed = rec.correct === true || rec.revealed === true;
+        }
+
         return {
           id: item.id,
           q: item.q,
           opts,
-          ansOrigIdx: getCorrectAns(item),
-          userSelectedOrigIdx: null,
-          wrongAttempts: [],
-          revealed: false,
+          ansOrigIdx,
+          userSelectedOrigIdx,
+          wrongAttempts,
+          revealed,
         };
       });
+    }
+
+    function startSetPractice(setNum, start, end) {
+      const subset = ALL_QUESTIONS.filter(q => q.id >= start && q.id <= end);
+      if (subset.length === 0) {
+        showToast('Không có câu hỏi trong đề này.');
+        return;
+      }
+
+      const savedSet = userState.setProgress && userState.setProgress[setNum];
+      const shuffleQ = document.getElementById('opt-shuffle-q').checked;
+      const shuffleA = document.getElementById('opt-shuffle-a').checked;
+
+      let orderedList = subset;
+      let startIndex = 0;
+
+      // Nếu đề đang làm dở có lưu thứ tự câu và vị trí hiện tại, khôi phục nguyên trạng
+      if (savedSet && Array.isArray(savedSet.questionOrder) && savedSet.questionOrder.length === subset.length) {
+        const mapById = new Map(subset.map(item => [item.id, item]));
+        const restored = savedSet.questionOrder.map(id => mapById.get(id)).filter(Boolean);
+        if (restored.length === subset.length) {
+          orderedList = restored;
+        }
+        if (typeof savedSet.currentIndex === 'number') {
+          startIndex = Math.max(0, Math.min(savedSet.currentIndex, orderedList.length - 1));
+        }
+      } else {
+        orderedList = shuffleQ ? shuffleArray(subset) : [...subset];
+        // Nếu chưa có bản ghi setProgress nhưng đã làm một số câu trong đề, nhảy tới câu chưa làm đầu tiên
+        const firstUnanswered = orderedList.findIndex(item => !userState.answered[item.id]);
+        startIndex = firstUnanswered >= 0 ? firstUnanswered : 0;
+      }
+
+      const questions = buildSessionQuestions(orderedList, false, shuffleA, true);
+
+      if (!userState.setProgress) userState.setProgress = {};
+      userState.setProgress[setNum] = {
+        currentIndex: startIndex,
+        questionOrder: questions.map(q => q.id),
+        updatedAt: Date.now(),
+      };
+      saveState();
+
+      initSession('practice', `Đề ${setNum} (Câu ${start} - ${end})`, questions, 0, {
+        setId: setNum,
+        setStart: start,
+        setEnd: end,
+        startIndex,
+      });
+
+      if (startIndex > 0) {
+        showToast(`Tiếp tục Đề số ${setNum} từ câu ${startIndex + 1}/${questions.length}.`);
+      }
+    }
+
+    function syncSetProgress() {
+      if (!session.setId) return;
+      if (!userState.setProgress) userState.setProgress = {};
+      userState.setProgress[session.setId] = {
+        currentIndex: session.currentIndex,
+        questionOrder: session.questions.map(q => q.id),
+        updatedAt: Date.now(),
+      };
+      saveState();
+    }
+
+    function confirmResetSet(setNum, start, end, restartAfter = false) {
+      showModal(
+        `Reset tiến độ Đề số ${setNum}?`,
+        `Thao tác này sẽ xóa toàn bộ câu đã làm và vị trí đang dừng của <strong>Đề số ${setNum} (Câu ${start} – ${end})</strong> để bạn làm lại từ đầu. Tiến độ các đề khác và câu đánh dấu vẫn được giữ nguyên.`,
+        [
+          { text: 'Hủy', cls: 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200', onClick: closeModal },
+          {
+            text: 'Reset đề này',
+            cls: 'bg-rose-600 hover:bg-rose-700 text-white',
+            onClick: () => {
+              closeModal();
+              resetSetProgress(setNum, start, end, restartAfter);
+            }
+          }
+        ]
+      );
+    }
+
+    function confirmResetCurrentSet() {
+      if (!session.setId || !session.setStart || !session.setEnd) return;
+      confirmResetSet(session.setId, session.setStart, session.setEnd, true);
+    }
+
+    function resetSetProgress(setNum, start, end, restartAfter = false) {
+      if (userState.setProgress && userState.setProgress[setNum]) {
+        delete userState.setProgress[setNum];
+      }
+      for (let qId = start; qId <= end; qId++) {
+        if (userState.answered && userState.answered[qId]) {
+          delete userState.answered[qId];
+        }
+      }
+      saveState();
+
+      if (restartAfter) {
+        startSetPractice(setNum, start, end);
+        showToast(`Đã đặt lại Đề số ${setNum}. Bắt đầu lại từ câu 1!`);
+      } else {
+        renderDashboard();
+        updateAccountUI();
+        showToast(`Đã xóa tiến độ Đề số ${setNum}.`);
+      }
     }
 
     function startPracticeRange(fromId, toId, title) {
@@ -1779,16 +1967,19 @@
       const mins = parseInt(document.getElementById('exam-time').value, 10) || 45;
       const picked = shuffleArray(ALL_QUESTIONS).slice(0, Math.min(count, ALL_QUESTIONS.length));
       const questions = buildSessionQuestions(picked, false, true);
-      initSession('exam', `Thi thử ${questions.length} câu (${mins} phút)`, questions, mins * 60);
+      initSession('exam', `Thi thử ${count} câu (${mins} phút)`, questions, mins * 60);
     }
 
-    function initSession(mode, title, questions, timerSeconds) {
+    function initSession(mode, title, questions, timerSeconds, meta = {}) {
       clearTimer();
       session = {
         mode,
         title,
+        setId: meta.setId || null,
+        setStart: meta.setStart || null,
+        setEnd: meta.setEnd || null,
         questions,
-        currentIndex: 0,
+        currentIndex: typeof meta.startIndex === 'number' ? meta.startIndex : 0,
         timerSeconds,
         timerId: null,
       };
@@ -1808,6 +1999,12 @@
 
       document.getElementById('btn-submit-exam').classList.toggle('hidden', mode !== 'exam');
       document.getElementById('quiz-timer').classList.toggle('hidden', mode !== 'exam');
+      const resetSetBtn = document.getElementById('btn-reset-current-set');
+      if (resetSetBtn) {
+        const showResetSet = mode === 'practice' && !!session.setId;
+        resetSetBtn.classList.toggle('hidden', !showResetSet);
+        resetSetBtn.classList.toggle('inline-flex', showResetSet);
+      }
 
       if (mode === 'exam' && timerSeconds > 0) {
         updateTimerDisplay();
@@ -1962,6 +2159,20 @@
       const q = session.questions[session.currentIndex];
       if (!q) return;
       q.revealed = true;
+      if (session.mode === 'practice') {
+        const prev = userState.answered[q.id] || {};
+        userState.answered[q.id] = {
+          selected: q.userSelectedOrigIdx !== null ? q.userSelectedOrigIdx : (prev.selected ?? null),
+          correct: q.userSelectedOrigIdx === q.ansOrigIdx,
+          wrongAttempts: q.wrongAttempts ? [...q.wrongAttempts] : (prev.wrongAttempts || []),
+          revealed: true,
+        };
+        if (session.setId) {
+          syncSetProgress();
+        } else {
+          saveState();
+        }
+      }
       renderCurrentQuestion();
     }
 
@@ -1976,15 +2187,29 @@
         q.userSelectedOrigIdx = origIdx;
         if (isCorrect) {
           q.revealed = true;
-          userState.answered[q.id] = { selected: origIdx, correct: true };
+          userState.answered[q.id] = {
+            selected: origIdx,
+            correct: true,
+            wrongAttempts: q.wrongAttempts ? [...q.wrongAttempts] : [],
+            revealed: true,
+          };
         } else {
           if (!q.wrongAttempts) q.wrongAttempts = [];
           if (!q.wrongAttempts.includes(origIdx)) {
             q.wrongAttempts.push(origIdx);
           }
-          userState.answered[q.id] = { selected: origIdx, correct: false };
+          userState.answered[q.id] = {
+            selected: origIdx,
+            correct: false,
+            wrongAttempts: [...q.wrongAttempts],
+            revealed: false,
+          };
         }
-        saveState();
+        if (session.setId) {
+          syncSetProgress();
+        } else {
+          saveState();
+        }
       } else {
         q.userSelectedOrigIdx = origIdx;
       }
@@ -2044,12 +2269,14 @@
     function jumpToQuestion(idx) {
       if (idx < 0 || idx >= session.questions.length) return;
       session.currentIndex = idx;
+      syncSetProgress();
       renderCurrentQuestion();
     }
 
     function prevQuestion() {
       if (session.currentIndex > 0) {
         session.currentIndex--;
+        syncSetProgress();
         renderCurrentQuestion();
       }
     }
@@ -2057,6 +2284,7 @@
     function nextQuestion() {
       if (session.currentIndex < session.questions.length - 1) {
         session.currentIndex++;
+        syncSetProgress();
         renderCurrentQuestion();
       } else if (session.mode === 'exam') {
         confirmSubmitExam();
@@ -2257,6 +2485,7 @@
             onClick: () => {
               userState.answered = {};
               userState.marked = {};
+              userState.setProgress = {};
               saveState();
               renderDashboard();
               updateAccountUI();
@@ -2596,7 +2825,7 @@
 
         if (isOfflineMode || !firebaseUser || !db) {
           saveLocalStore(LOCAL_SESSION_KEY, null);
-          const guestProg = loadLocalStore(LOCAL_GUEST_KEY, { answered: {}, marked: {}, customAns: {}, examHistory: [], theme: userState.theme });
+          const guestProg = loadLocalStore(LOCAL_GUEST_KEY, { answered: {}, marked: {}, customAns: {}, examHistory: [], setProgress: {}, theme: userState.theme });
           applyRemoteState(guestProg);
           setSyncStatus('synced', 'Lưu cục bộ (Khách)');
           return;
@@ -2608,7 +2837,7 @@
         if (guestSnap.exists()) {
           applyRemoteState(guestSnap.data().progress || guestSnap.data());
         } else {
-          applyRemoteState({ answered: {}, marked: {}, customAns: {}, examHistory: [], theme: userState.theme });
+          applyRemoteState({ answered: {}, marked: {}, customAns: {}, examHistory: [], setProgress: {}, theme: userState.theme });
         }
         listenToCurrentDoc();
       },
